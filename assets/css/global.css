@@ -1518,6 +1518,114 @@ details[open] > p {
   font-weight: 700;
   font-size: 17px;
 }
+.container-formulario {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 24px 128px;
+}
+.formulario {
+  display: grid;
+  gap: 20px;
+  text-align: left;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: clamp(24px, 4vw, 44px);
+  box-shadow: 0 40px 80px -40px rgba(10, 10, 10, 0.45);
+}
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.campo-label {
+  font-weight: 600;
+  font-size: 16px;
+  color: #0a0a0a;
+}
+.campo-entrada {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid rgba(10, 10, 10, 0.18);
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0a0a0a;
+  font-family: inherit;
+  font-size: 16px;
+  transition:
+    border-color 0.18s var(--ease-out),
+    box-shadow 0.18s var(--ease-out);
+}
+.campo-entrada:hover {
+  border-color: rgba(10, 10, 10, 0.4);
+}
+.campo-entrada:focus-visible {
+  outline: none;
+  border-color: #ee3537;
+  box-shadow: 0 0 0 3px rgba(238, 53, 55, 0.22);
+}
+.campo-opcoes {
+  display: block;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.campo-opcoes .campo-label {
+  display: block;
+  padding: 0;
+  margin-bottom: 12px;
+}
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.opcao input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #ee3537;
+  cursor: pointer;
+}
+.formulario-enviar {
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 4px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: 4px;
+  background: #0a0a0a;
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 17px;
+  cursor: pointer;
+}
+.formulario-estado {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 6px;
+  background: rgba(31, 122, 61, 0.12);
+  color: #1f7a3d;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+}
+.formulario-estado.erro {
+  background: rgba(238, 53, 55, 0.12);
+  color: #b4211f;
+}
 .rodape {
   background: #0a0a0a;
   color: #bdbdbd;

@@ -144,4 +144,36 @@
     if (window.gtag) window.gtag('event', 'cta_' + tipo, { link_url: a.href });
     if (window.fbq) window.fbq('trackCustom', 'CTA_' + tipo);
   });
+
+  // formulário de contacto: envia sem recarregar a página e mostra a confirmação aqui
+  var form = document.querySelector('.formulario');
+  if (form) {
+    var estado = form.querySelector('.formulario-estado');
+    var botao = form.querySelector('.formulario-enviar');
+    var avisar = function (msg, ok) {
+      if (!estado) return;
+      estado.textContent = msg;
+      estado.hidden = false;
+      estado.classList.toggle('erro', !ok);
+    };
+    form.addEventListener('submit', function (e) {
+      if (!window.fetch) return; // sem fetch, deixa o browser submeter normalmente
+      e.preventDefault();
+      if (botao) botao.disabled = true;
+      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'fetch' } })
+        .then(function (r) { return r.ok ? r.json() : { success: false }; })
+        .then(function (data) {
+          if (data && data.success) {
+            form.reset();
+            avisar('Obrigado! Recebemos o seu pedido de contacto e entraremos em contacto muito em breve.', true);
+          } else {
+            avisar('Não foi possível enviar o pedido. Por favor, tente novamente.', false);
+          }
+        })
+        .catch(function () {
+          avisar('Não foi possível enviar o pedido. Por favor, tente novamente.', false);
+        })
+        .then(function () { if (botao) botao.disabled = false; });
+    });
+  }
 })();
