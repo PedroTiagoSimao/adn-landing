@@ -28,3 +28,28 @@
 ### CTA sem link
 
 - O CTA "Marcar conversa de 20 minutos" passou de `<a>` para `<p class="btn btn-preto">`, mantendo o alinhamento.
+
+---
+
+## Formulário de contacto
+
+### Campos
+
+- Substituído o marcador da secção de contacto por um formulário real: `Nome` (obrigatório), `Empresa` (obrigatório), `Email` (obrigatório), `Website` (opcional) e `Telefone` (opcional).
+- "O que está a motivar este contacto?" — opcional, escolha múltipla (checkboxes): Feira, Aniversário ou evento, Novos clientes ou mercados, Modernização, Outro. Os `name` usam `motivo[]` para o PHP receber todos os valores como array.
+- Estilos do formulário adicionados ao `global.css` (cartão branco sobre o gradiente, campos, checkboxes e botão).
+
+### Envio (`send.php`)
+
+- `send.php` atualizado para os campos do formulário: `nome`, `empresa`, `email`, `website`, `telefone` e `motivo[]`. Valida apenas `nome`, `empresa` e email; os restantes são opcionais.
+- O honeypot passou de `website` para `empresa_url`, porque `website` passou a ser um campo real (o conflito descartava submissões legítimas).
+- `CharSet` definido para UTF-8 (acentos). Os erros de SMTP vão para `error_log()` em vez de aparecerem na resposta.
+
+### Confirmação na página
+
+- `send.php` deixou de devolver HTML: passou a endpoint JSON (`{"success":true}` no sucesso; `{"success":false,...}` com 400/500 em erro).
+- A confirmação passou a ser mostrada no `index.html`: o `main.js` intercepta o submit, envia via `fetch` (sem recarregar a página) e revela a mensagem em `.formulario-estado` (verde no sucesso, vermelho no erro). Sem `fetch`, faz a submissão normal.
+
+### Cache busting
+
+- Adicionado parâmetro de versão aos assets no `index.html`: `global.css?v=1` e `main.js?v=1`.
