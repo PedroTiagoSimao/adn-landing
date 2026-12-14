@@ -32,9 +32,14 @@
       if (src && v.getAttribute('src') !== src) v.setAttribute('src', src);
       return;
     }
+    // iOS em poupança de energia bloqueia o autoplay: escondemos o vídeo e
+    // ficamos com o poster de fundo do hero (ver .hero.sem-video no CSS).
+    var semVideo = function () {
+      if (id === 'hero-video' && v.parentNode) { v.pause(); v.parentNode.classList.add('sem-video'); }
+    };
     v.muted = true;
-    if (reduce) { v.pause(); v.removeAttribute('autoplay'); return; }
-    var p = v.play(); if (p && p.catch) p.catch(function () {});
+    if (reduce) { v.pause(); v.removeAttribute('autoplay'); semVideo(); return; }
+    var p = v.play(); if (p && p.catch) p.catch(semVideo);
   });
 
   // contador REC do hero

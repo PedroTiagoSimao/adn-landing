@@ -53,90 +53,83 @@
   <body>
     <div class="pagina" id="raiz">
       <!-- HERO -->
-      <section class="escuro hero">
-        <div class="hero-video-wrap" aria-hidden="true">
-          <video
-            class="hero-video"
-            id="hero-video"
-            src="assets/video/hero-showreel.mp4"
-            poster="assets/img/hero-showreel-poster.jpg"
-            autoplay
-            muted
-            loop
-            playsinline
-            preload="auto"
-            disablepictureinpicture
-            aria-hidden="true"
-          ></video>
+      <section class="escuro hero" aria-label="ADN · Dois Meios">
+        <video
+          id="hero-video"
+          class="hero-video"
+          src="assets/video/hero-showreel.mp4"
+          poster="assets/img/hero-showreel-poster.jpg"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+          disablepictureinpicture
+          disableremoteplayback
+          aria-hidden="true"
+          tabindex="-1"
+        ></video>
+        <div class="hero-veu" aria-hidden="true"></div>
+        <div class="hero-mira" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
         </div>
-        <div class="hero-overlay" aria-hidden="true"></div>
-        <div class="hero-glow" aria-hidden="true"></div>
-        <div class="hero-moldura" aria-hidden="true">
-          <div class="canto-tl"></div>
-          <div class="canto-tr"></div>
-          <div class="canto-bl"></div>
-          <div class="canto-br"></div>
-        </div>
-        <div class="hero-conteudo">
-          <div class="hero-topo">
+        <div class="hero-int">
+          <header class="hero-topo">
             <img
-              class="hero-logo"
               src="assets/img/dm-adn-wordmark-branco.png"
               alt="Dois Meios ADN"
               width="974"
               height="75"
+              class="hero-logo"
             />
-            <div class="hero-acoes">
-              <span class="so-desktop rec" aria-hidden="true"
-                ><span class="rec-ponto"></span>REC
+            <div class="hero-topo-dir">
+              <span class="hero-rec" aria-hidden="true"
+                ><span class="ponto"></span>REC
                 <span id="timecode">00:00:00</span></span
               >
               <a
                 href="#contacto"
                 data-cta="agendar"
-                class="btn btn-branco btn-hero"
+                class="btn btn-linha-claro hero-nav-cta"
                 >Vamos falar?</a
               >
             </div>
-          </div>
-          <div class="hero-stack">
-            <p class="hero-in kicker">
-              <span class="kicker-marca"></span>Para empresas com história
-            </p>
+          </header>
+          <div class="hero-corpo">
             <h1 class="hero-in i1 hero-titulo">
-              <span class="linha-bloco">A vossa história,</span
-              ><span class="linha-bloco">a trabalhar nas vendas.</span>
+              <span>A vossa história,</span>
+              <span>a trabalhar nas vendas.</span>
             </h1>
-            <p class="hero-in i2 hero-lead">
-              O ADN transforma a história, as pessoas e os pontos fortes da sua
-              empresa num conjunto de vídeos, fotografias e conteúdos preparados
-              para utilizar em reuniões comerciais, feiras, websites e redes
-              sociais.
+            <p class="hero-in i2 hero-sub">
+              Transformamos a história e as pessoas da empresa em vídeo,
+              fotografia e conteúdos para reuniões comerciais, feiras, site e
+              redes.
             </p>
-            <div class="hero-in i3 hero-cta">
-              <a
-                href="#contacto"
-                data-cta="agendar"
-                class="btn btn-grad btn-grad-lg"
-                >Marcar conversa de 20 minutos
-                <span class="seta" aria-hidden="true">→</span></a
-              >
-              <a href="#kit" class="btn btn-linha-claro btn-linha-claro-lg"
-                >Conhecer o ADN</a
+            <div class="hero-in i3 hero-acoes">
+              <div class="hero-cta-bloco">
+                <a
+                  href="#contacto"
+                  data-cta="agendar"
+                  class="btn btn-grad hero-cta"
+                  >Quero uma primeira análise
+                  <span class="seta" aria-hidden="true">→</span></a
+                ><span class="hero-nota">20 minutos, sem compromisso.</span>
+              </div>
+              <a href="#portefolio" class="hero-link"
+                ><span class="sub">Ver trabalhos</span>
+                <span aria-hidden="true">↓</span></a
               >
             </div>
-          </div>
-          <!-- credenciais: validar antes de publicar -->
-          <div class="hero-in i4 hero-stats">
-            <span
-              ><strong class="txt-branco-forte">10 anos</strong> de
-              mercado</span
-            >
-            <span><strong class="txt-branco-forte">+200</strong> clientes</span>
-            <span
-              ><strong class="txt-branco-forte">+30.000</strong>
-              publicações</span
-            >
+            <!-- credenciais: validar antes de publicar -->
+            <p class="hero-in i4 hero-prova">
+              <span
+                ><strong>10 anos</strong
+                ><span class="so-largo"> de mercado</span></span
+              ><span class="sep" aria-hidden="true">·</span
+              ><span><strong>+200</strong> clientes</span
+              ><span class="sep" aria-hidden="true">·</span
+              ><span><strong>+30.000</strong> publicações</span>
+            </p>
           </div>
         </div>
       </section>

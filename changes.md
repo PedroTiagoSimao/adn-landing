@@ -53,3 +53,22 @@
 ### Cache busting
 
 - Adicionado parâmetro de versão aos assets no `index.html`: `global.css?v=1` e `main.js?v=1`.
+
+---
+
+## Hero v2
+
+### Novo hero no `index.html`
+
+- Substituído todo o hero antigo pelo hero v2: altura full-viewport (`100svh`), uma só mensagem e um só CTA.
+- Novas classes: `hero-video` (filho direto da `section.hero`), `hero-veu`, `hero-mira`, `hero-int`, `hero-topo-dir`, `hero-rec`/`.ponto`, `hero-nav-cta`, `hero-corpo`, `hero-titulo`, `hero-sub`, `hero-acoes`, `hero-cta-bloco`, `hero-cta`, `hero-nota`, `hero-link` (com `.sub`) e `hero-prova` (com `.sep` e `.so-largo`).
+- Removidas as classes do hero antigo: `hero-video-wrap`, `hero-overlay`, `hero-glow`, `hero-moldura`/`canto-*`, `hero-conteudo`, `hero-stack`, `rec`/`rec-ponto`, `btn-hero`, `kicker`/`kicker-marca`, `linha-bloco`, `hero-lead`, `hero-stats`, `txt-branco-forte`.
+
+### `global.css`
+
+- Removido o bloco CSS do hero antigo e adicionadas as regras do hero v2: fundo com fallback do poster (`../img/hero-showreel-poster.jpg`), ocultação dos controlos nativos (iOS), `.hero.sem-video`, `.hero-veu` (gradientes consolidados), `hero-mira` responsivo, e media queries `≥761px`, `≤760px`, `≤400px` e `prefers-reduced-motion`.
+- Preservadas as regras partilhadas: `.btn-grad-lg` (ainda usada no CTA da secção Packs), `.btn-linha-claro:hover`, `.i1`–`.i7`, `.hero-in`, `.so-desktop`, `--ease-out` e as regras de revelação (`.rv-on`). Adicionada a regra `.so-largo`.
+
+### `main.js`
+
+- Adicionado o fallback de autoplay do iOS: a função `semVideo()` pausa o `#hero-video` e adiciona a classe `.sem-video` ao elemento pai (agora `section.hero`), chamada em `prefers-reduced-motion` e quando o `play()` é rejeitado. Nesse caso fica visível o poster de fundo do hero.
