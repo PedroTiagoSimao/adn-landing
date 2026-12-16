@@ -1,0 +1,3395 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+assets/
+  css/
+    global.css
+  fonts/
+    barlow-condensed-latin-400-italic.woff2
+    barlow-condensed-latin-500-italic.woff2
+    barlow-condensed-latin-600-italic.woff2
+    delight-400.woff2
+    delight-500.woff2
+    delight-600.woff2
+    delight-700.woff2
+    delight-800.woff2
+    delight-900.woff2
+  img/
+    apple-touch-icon.png
+    capa-airo.jpg
+    capa-frigosto.jpg
+    capa-lugrade.jpg
+    capa-miele.jpg
+    capa-neutripuro.jpg
+    capa-nicul.jpg
+    capa-queijos.jpg
+    capa-rice.jpg
+    dm-adn-wordmark-branco.png
+    favicon.png
+    hero-showreel-poster.jpg
+    kit-equipa-f1.jpg
+    kit-equipa-f2.jpg
+    kit-equipa-f3.jpg
+    kit-equipa-f4.jpg
+    kit-equipa-f5.jpg
+    kit-equipa-f6.jpg
+    kit-lugrade-vert-poster.jpg
+    og-image.jpg
+  js/
+    main.js
+  video/
+    hero-showreel.mp4
+.gitignore
+composer.json
+index.html
+README.md
+send.php
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path=".gitignore">
+changes.md
+.trae-html-share-packages/index-original.html.zip
+.trae-html-share-packages/index.html.zip
+vendor.zip
+</file>
+
+<file path="composer.json">
+{
+    "require": {
+        "phpmailer/phpmailer": "^7.5"
+    }
+}
+</file>
+
+<file path="send.php">
+<?php
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
+require 'vendor/autoload.php';
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    header('Content-Type: application/json; charset=utf-8');
+
+    // 1. Spam check: If the hidden honeypot field is filled, stop silently
+    if (!empty($_POST['empresa_url'])) {
+        exit;
+    }
+
+    // 2. Sanitize and validate inputs
+    $nome     = htmlspecialchars(trim($_POST['nome'] ?? ''));
+    $empresa  = htmlspecialchars(trim($_POST['empresa'] ?? ''));
+    $email    = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+    $website  = htmlspecialchars(trim($_POST['website'] ?? ''));
+    $telefone = htmlspecialchars(trim($_POST['telefone'] ?? ''));
+    $motivos  = array_filter(array_map(
+        'htmlspecialchars',
+        array_map('trim', (array) ($_POST['motivo'] ?? []))
+    ));
+
+    if (!$nome || !$empresa || !$email) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => 'missing_fields']);
+        exit;
+    }
+
+    // 3. Configure and send via SMTP
+    $mail = new PHPMailer(true);
+
+    try {
+        $mail->isSMTP();
+        $mail->Host       = 'smtp.gmail.com'; // e.g., smtp.gmail.com
+        $mail->SMTPAuth   = true;
+        $mail->Username   = 'tiago@doismeios.com';
+        $mail->Password   = 'vvua pmcl laps iqcl';
+        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port       = 587;
+
+        // IMPORTANT: 'setFrom' must match your authenticated SMTP domain
+        $mail->setFrom('tiago@doismeios.com', 'Contacto | ADN Landing');
+        $mail->addAddress('tiago@doismeios.com');
+        
+        // Put the user's email in Reply-To so hitting "Reply" goes to them
+        $mail->addReplyTo($email, $nome);
+
+        $mail->Subject = "Contacto | ADN Landing";
+        $mail->CharSet = 'UTF-8';
+
+        $linhas = [
+            "Nome: $nome",
+            "Empresa: $empresa",
+            "Email: $email",
+        ];
+        if ($website)  $linhas[] = "Website: $website";
+        if ($telefone) $linhas[] = "Telefone: $telefone";
+        $linhas[] = "O que está a motivar este contacto: " . ($motivos ? implode(', ', $motivos) : '—');
+
+        $mail->Body = implode("\n", $linhas);
+
+        $mail->send();
+        echo json_encode(['success' => true]);
+    } catch (Exception $e) {
+        error_log($e->getMessage());
+        http_response_code(500);
+        echo json_encode(['success' => false, 'error' => 'send_failed']);
+    }
+}
+</file>
+
+<file path="README.md">
+# Landing ADN · Dois Meios
+</file>
+
+<file path="assets/css/global.css">
+/* Landing ADN · Dois Meios */
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url(../fonts/barlow-condensed-latin-400-italic.woff2) format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url(../fonts/barlow-condensed-latin-500-italic.woff2) format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url(../fonts/barlow-condensed-latin-600-italic.woff2) format("woff2");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Delight";
+  src: url(../fonts/delight-400.woff2) format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Delight";
+  src: url(../fonts/delight-500.woff2) format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Delight";
+  src: url(../fonts/delight-600.woff2) format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Delight";
+  src: url(../fonts/delight-700.woff2) format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Delight";
+  src: url(../fonts/delight-800.woff2) format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Delight";
+  src: url(../fonts/delight-900.woff2) format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: #0a0a0a;
+  color: #0a0a0a;
+  font-family: "Delight", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+section[id] {
+  scroll-margin-top: 12px;
+}
+a {
+  color: #0a0a0a;
+}
+a:hover {
+  color: #d42a2c;
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+video:focus-visible {
+  outline: 3px solid #0a0a0a;
+  outline-offset: 3px;
+}
+.escuro a:focus-visible,
+.escuro button:focus-visible,
+.escuro video:focus-visible {
+  outline-color: #ffffff;
+}
+.escuro a:hover {
+  color: #ff8a3d;
+}
+.i1 {
+  --i: 1;
+}
+.i2 {
+  --i: 2;
+}
+.i3 {
+  --i: 3;
+}
+.i4 {
+  --i: 4;
+}
+.i5 {
+  --i: 5;
+}
+.i6 {
+  --i: 6;
+}
+.i7 {
+  --i: 7;
+}
+@keyframes rvIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+}
+.hero-in {
+  animation: rvIn 0.8s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms + 150ms);
+}
+.rv-on [data-rv]:not(.in) {
+  opacity: 0;
+}
+.rv-on [data-rv].in {
+  animation: rvIn 0.65s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  transition:
+    transform 0.18s var(--ease-out),
+    filter 0.18s var(--ease-out),
+    background-color 0.18s var(--ease-out),
+    border-color 0.18s var(--ease-out);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn .seta {
+  display: inline-block;
+  transition: transform 0.22s var(--ease-out);
+}
+.btn:hover .seta {
+  transform: translateX(4px);
+}
+.btn-grad:hover {
+  color: #0a0a0a !important;
+  filter: brightness(1.07);
+}
+.btn-branco:hover {
+  color: #0a0a0a !important;
+  background-color: #eceae6 !important;
+}
+.btn-preto:hover {
+  color: #ffffff !important;
+  background-color: #262626 !important;
+}
+.btn-linha-claro:hover {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+.btn-linha-escuro:hover {
+  color: #0a0a0a !important;
+  background-color: rgba(10, 10, 10, 0.07);
+}
+.cartao {
+  transition:
+    transform 0.25s var(--ease-out),
+    box-shadow 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out);
+}
+@media (hover: hover) {
+  .cartao:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px -22px rgba(10, 10, 10, 0.45);
+  }
+  .escuro .cartao:hover {
+    box-shadow: 0 18px 40px -22px rgba(238, 53, 55, 0.45);
+  }
+}
+summary {
+  list-style: none;
+  cursor: pointer;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.faq-sinal {
+  transition: transform 0.22s var(--ease-out);
+}
+details[open] .faq-sinal {
+  transform: rotate(45deg);
+}
+@keyframes faqIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+details[open] > p {
+  animation: faqIn 0.28s var(--ease-out);
+}
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(200px, auto);
+  gap: 14px;
+  grid-template-areas: "v v v r" "v v v r" "a b c r" "l l d e" "l l f g";
+}
+.bt-v {
+  grid-area: v;
+}
+.bt-r {
+  grid-area: r;
+}
+.bt-a {
+  grid-area: a;
+}
+.bt-b {
+  grid-area: b;
+}
+.bt-c {
+  grid-area: c;
+}
+.bt-d {
+  grid-area: d;
+}
+.bt-e {
+  grid-area: e;
+}
+.bt-f {
+  grid-area: f;
+}
+.bt-l {
+  grid-area: l;
+}
+.bt-g {
+  grid-area: g;
+}
+.bento img {
+  transition: transform 0.6s var(--ease-out);
+}
+@media (hover: hover) {
+  .bento > div:hover img {
+    transform: scale(1.03);
+  }
+}
+.d5 {
+  position: relative;
+}
+.d5-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+  position: relative;
+}
+.d5-linha {
+  position: absolute;
+  left: 32px;
+  right: calc((100% - 72px) / 5 - 32px);
+  top: 31px;
+  height: 2px;
+  background: linear-gradient(90deg, #ee3537, #f26e4a 55%, #f9b98a);
+  transform-origin: left center;
+  transition: transform 1.2s var(--ease-io) 0.1s;
+}
+.rv-on .d5:not(.in) .d5-linha {
+  transform: scaleX(0);
+}
+.d5-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.d5-no {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #0a0a0a;
+  border: 2px solid currentColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+.d5-cartao {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 20px 24px;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+  background: #121212;
+}
+@media (hover: hover) {
+  .d5-item:hover .d5-cartao {
+    border-color: #f26e4a;
+  }
+}
+.folio-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 36px 20px;
+}
+.folio-grid > figure:nth-child(-n + 3) {
+  grid-column: span 4;
+}
+.folio-grid > figure:nth-child(n + 4) {
+  grid-column: span 3;
+}
+@media (max-width: 1024px) {
+  .folio-grid > figure:nth-child(-n + 3),
+  .folio-grid > figure:nth-child(n + 4) {
+    grid-column: span 6;
+  }
+}
+@media (max-width: 560px) {
+  .folio-grid > figure:nth-child(-n + 3),
+  .folio-grid > figure:nth-child(n + 4) {
+    grid-column: span 12;
+  }
+}
+.cta-movel {
+  display: none;
+}
+@media (max-width: 860px) {
+  .d5-lista {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .d5-linha {
+    left: 31px;
+    right: auto;
+    top: 32px;
+    bottom: 32px;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(180deg, #ee3537, #f26e4a 55%, #f9b98a);
+    transform-origin: center top;
+  }
+  .rv-on .d5:not(.in) .d5-linha {
+    transform: scaleY(0);
+  }
+  .d5-item {
+    flex-direction: row;
+    gap: 16px;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 760px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(170px, auto);
+    gap: 10px;
+    grid-template-areas: "v v" "r a" "r b" "c d" "e f" "l l" "g g";
+  }
+  .cta-movel {
+    display: block;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 50;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      transform 0.3s var(--ease-out),
+      opacity 0.3s var(--ease-out),
+      visibility 0s linear 0.3s;
+  }
+  .cta-movel.ver {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      transform 0.35s var(--ease-out),
+      opacity 0.35s var(--ease-out),
+      visibility 0s;
+  }
+}
+@media (max-width: 640px) {
+  .so-desktop {
+    display: none !important;
+  }
+}
+@media (max-width: 420px) {
+  .btn-grad {
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+    font-size: 16px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-in,
+  .rv-on [data-rv].in,
+  details[open] > p {
+    animation: none;
+  }
+  .rv-on [data-rv]:not(.in) {
+    opacity: 1;
+  }
+  .rv-on .d5:not(.in) .d5-linha {
+    transform: none;
+  }
+  .faq-sinal,
+  .btn,
+  .btn .seta,
+  .cartao,
+  .bento img,
+  .d5-linha,
+  .cta-movel,
+  .cta-movel.ver {
+    transition: none;
+  }
+  .cartao:hover,
+  .btn:active,
+  .bento > div:hover img {
+    transform: none;
+  }
+}
+/* Fachada de vídeo YouTube: miniatura + botão play; o iframe só carrega ao clicar */
+.yt-facade {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  padding: 0;
+  border: 0;
+  background: #0a0a0a;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 16px;
+  color: #fff;
+}
+.yt-facade--fill {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.yt-facade img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s var(--ease-out);
+}
+.yt-facade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 10, 10, 0) 45%,
+    rgba(10, 10, 10, 0.35)
+  );
+  pointer-events: none;
+}
+.yt-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(10, 10, 10, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 0.25s var(--ease-out),
+    background-color 0.25s var(--ease-out);
+  pointer-events: none;
+}
+.yt-play svg {
+  width: 20px;
+  height: 20px;
+  fill: #ffffff;
+  margin-left: 3px;
+}
+.yt-facade:hover .yt-play {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: rgba(10, 10, 10, 0.85);
+}
+.yt-facade:focus-visible {
+  outline: 3px solid #ee3537;
+  outline-offset: 3px;
+}
+.yt-embed {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: 0;
+  border-radius: 16px;
+  background: #0a0a0a;
+}
+.yt-embed--fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+@media (hover: hover) {
+  .yt-facade:hover img {
+    transform: scale(1.03);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yt-facade img,
+  .yt-play {
+    transition: none;
+  }
+  .yt-facade:hover img {
+    transform: none;
+  }
+  .yt-facade:hover .yt-play {
+    transform: translate(-50%, -50%);
+    background: rgba(10, 10, 10, 0.72);
+  }
+}
+
+/* ==== Estilos extraídos do HTML (refactor) ==== */
+.pagina {
+  width: 100%;
+  min-height: 100%;
+  background: #ffffff;
+  color: #0a0a0a;
+  font-family: "Delight", system-ui, sans-serif;
+}
+/* ---------- HERO (v2): mobile first, uma mensagem, um CTA ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #0a0a0a url(../img/hero-showreel-poster.jpg) center / cover no-repeat;
+  color: #ffffff;
+}
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+/* iOS em poupança de energia bloqueia o autoplay e mostra os controlos nativos por cima do hero */
+.hero-video::-webkit-media-controls,
+.hero-video::-webkit-media-controls-panel,
+.hero-video::-webkit-media-controls-start-playback-button,
+.hero-video::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+  opacity: 0 !important;
+}
+.hero.sem-video .hero-video {
+  display: none;
+}
+.hero-veu {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0.4) 0%, rgba(10, 10, 10, 0) 14%, rgba(10, 10, 10, 0) 26%, rgba(10, 10, 10, 0.58) 46%, rgba(10, 10, 10, 0.8) 68%, rgba(10, 10, 10, 0.88) 100%);
+}
+.hero-mira {
+  display: none;
+}
+.hero-int {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: calc(20px + env(safe-area-inset-top)) 22px calc(32px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+}
+.hero-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+}
+.hero-logo {
+  height: 16px;
+  width: auto;
+  display: block;
+}
+.hero-topo-dir {
+  display: none;
+  align-items: center;
+  gap: 22px;
+}
+.hero-rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Barlow Condensed", sans-serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.85);
+}
+.ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ee3537;
+  display: inline-block;
+  flex: 0 0 auto;
+}
+.hero-nav-cta {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 4px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.hero-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 880px;
+}
+.hero-titulo {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(38px, 10.4vw, 84px);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.hero-titulo span {
+  display: block;
+  text-wrap: balance;
+}
+.hero-sub {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.5;
+  color: #e8e6e3;
+  text-wrap: pretty;
+}
+.hero-acoes {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 6px;
+}
+.hero-cta-bloco {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.hero-cta {
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 24px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ff3b30 0%, #ff8a3d 100%);
+  color: #0a0a0a;
+  font-weight: 700;
+  font-size: 17px;
+}
+.hero-nota {
+  font-size: 14px;
+  color: rgba(232, 230, 227, 0.8);
+  text-align: center;
+}
+.hero-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+}
+.hero-link .sub {
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.4);
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.18s var(--ease-out);
+}
+.escuro .hero-link:hover {
+  color: #ffffff;
+}
+.escuro .hero-link:hover .sub {
+  text-decoration-color: #ff8a3d;
+}
+.hero-prova {
+  margin: 4px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 8px;
+  font-size: 14px;
+  color: rgba(232, 230, 227, 0.8);
+}
+.hero-prova strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+.hero-prova .sep {
+  color: rgba(255, 255, 255, 0.4);
+}
+.hero-sobre,
+.hero-titulo,
+.hero-sub,
+.hero-nota,
+.hero-prova,
+.hero-link,
+.hero-rec {
+  text-shadow: 0 1px 14px rgba(10, 10, 10, 0.45);
+}
+.btn-grad-lg {
+  min-height: 54px;
+  padding: 0 26px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ff3b30 0%, #ff8a3d 100%);
+  color: #0a0a0a;
+  font-weight: 700;
+  font-size: 17px;
+}
+@media (min-width: 761px) {
+  .hero {
+    min-height: 100vh;
+    min-height: max(680px, 100svh);
+  }
+  .hero-veu {
+    background:
+      linear-gradient(180deg, rgba(10, 10, 10, 0.32) 0%, rgba(10, 10, 10, 0) 15%),
+      linear-gradient(90deg, rgba(10, 10, 10, 0.82) 0%, rgba(10, 10, 10, 0.68) 34%, rgba(10, 10, 10, 0.42) 50%, rgba(10, 10, 10, 0.12) 64%, rgba(10, 10, 10, 0) 74%);
+  }
+  .hero-mira {
+    display: block;
+    position: absolute;
+    inset: 20px;
+    pointer-events: none;
+  }
+  .hero-mira i {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border: 0 solid rgba(255, 255, 255, 0.75);
+  }
+  .hero-mira i:nth-child(1) {
+    top: 0;
+    left: 0;
+    border-top-width: 2px;
+    border-left-width: 2px;
+  }
+  .hero-mira i:nth-child(2) {
+    top: 0;
+    right: 0;
+    border-top-width: 2px;
+    border-right-width: 2px;
+  }
+  .hero-mira i:nth-child(3) {
+    bottom: 0;
+    left: 0;
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+  }
+  .hero-mira i:nth-child(4) {
+    bottom: 0;
+    right: 0;
+    border-bottom-width: 2px;
+    border-right-width: 2px;
+  }
+  .hero-int {
+    padding: 48px clamp(40px, 5vw, 72px) 72px;
+  }
+  .hero-logo {
+    height: clamp(18px, 1.8vw, 24px);
+  }
+  .hero-topo-dir {
+    display: flex;
+  }
+  .hero-corpo {
+    gap: 24px;
+  }
+  .hero-sub {
+    max-width: 620px;
+  }
+  .hero-acoes {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 28px;
+  }
+  .hero-cta-bloco {
+    align-items: flex-start;
+  }
+  .hero-nota {
+    text-align: left;
+  }
+  .hero-cta {
+    padding: 0 28px;
+  }
+  .hero-link {
+    min-height: 56px;
+  }
+  .hero-prova {
+    justify-content: flex-start;
+    font-size: 15px;
+    margin-top: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .so-largo {
+    display: none;
+  }
+  .hero-prova {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 400px) {
+  .hero-prova span:first-child {
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-link,
+  .hero-link .sub {
+    transition: none;
+  }
+}
+.sec-clara {
+  background: #ffffff;
+}
+.container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 112px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+.cabecalho-sec {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px 48px;
+}
+.titulo-sec {
+  flex: 1 1 520px;
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(32px, 4vw, 58px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.texto-sec {
+  flex: 0 1 420px;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.55;
+  color: #2a2a2a;
+}
+.cartoes-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: stretch;
+}
+.cartao-caixa {
+  flex: 1 1 250px;
+  min-width: 0;
+  padding: 26px 24px 28px;
+  background: #f4f3f1;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.etiqueta-1 {
+  align-self: flex-start;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #ee3537;
+  color: #0a0a0a;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.cartao-titulo {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.cartao-texto {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #444444;
+}
+.etiqueta-2 {
+  align-self: flex-start;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #f26e4a;
+  color: #0a0a0a;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.etiqueta-3 {
+  align-self: flex-start;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #f69a6e;
+  color: #0a0a0a;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.etiqueta-4 {
+  align-self: flex-start;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #f9b98a;
+  color: #0a0a0a;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.sec-nota {
+  margin: 0;
+  padding: 22px 0 0;
+  border-top: 1px solid #dddbd7;
+  max-width: 820px;
+  font-size: 20px;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.sec-cinza {
+  background: #f4f3f1;
+}
+.container-kit {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 112px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+.cabecalho-sec-2 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px 48px;
+}
+.sec-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1 1 560px;
+  max-width: 720px;
+}
+.kicker-escuro {
+  margin: 0;
+  font-family: "Barlow Condensed", sans-serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 19px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #d42a2c;
+}
+.titulo-sec-2 {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(32px, 4vw, 58px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.lista-kit {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 28px 24px;
+}
+.kit-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 2px solid #0a0a0a;
+}
+.kit-titulo {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.kit-texto {
+  font-size: 16px;
+  line-height: 1.5;
+  color: #444444;
+}
+.bento-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.cabecalho-sec-3 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 32px;
+}
+.subtitulo-sec {
+  margin: 0;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.legenda-sec {
+  margin: 0;
+  font-family: "Barlow Condensed", sans-serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #d42a2c;
+}
+.bento-tile-video {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #0a0a0a;
+  aspect-ratio: 16 / 9;
+  align-self: start;
+}
+.selo-1 {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ee3537;
+  color: #0a0a0a;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.bento-tile {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #0a0a0a;
+}
+.selo-2 {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f26e4a;
+  color: #0a0a0a;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.selo-3 {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f69a6e;
+  color: #0a0a0a;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.media-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.selo-4 {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f9b98a;
+  color: #0a0a0a;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.loop-video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  aspect-ratio: 16 / 9;
+  min-width: 100%;
+  min-height: 100%;
+  /* scale: recorta a barra de controlos do YouTube (não removível por parâmetro) */
+  transform: translate(-50%, -50%) scale(1.35);
+  border: 0;
+  pointer-events: none;
+}
+.bento-tile-grad {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient( 135deg, #ee3537 0%, #f26e4a 55%, #f9b98a 100% );
+  color: #0a0a0a;
+  padding: 18px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.destaque-legenda {
+  font-family: "Barlow Condensed", sans-serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.destaque-linha {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.nota-fina {
+  margin: 0;
+  max-width: 860px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #555555;
+}
+.metodo-sec {
+  position: relative;
+  overflow: hidden;
+  background: #0a0a0a;
+  color: #ffffff;
+}
+.marca-dagua {
+  position: absolute;
+  right: -4vw;
+  top: 40px;
+  font-weight: 800;
+  font-size: clamp(180px, 30vw, 460px);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+.container-metodo {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 120px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+.metodo-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 780px;
+}
+.kicker-laranja {
+  margin: 0;
+  font-family: "Barlow Condensed", sans-serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 19px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #ff8a3d;
+}
+.texto-claro {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.55;
+  color: #bdbdbd;
+}
+.d5-no-1 {
+  color: #ee3537;
+}
+.d5-titulo {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.apenas-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.d5-lema {
+  font-size: 17px;
+  line-height: 1.4;
+  color: #ffffff;
+}
+.d5-texto {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #bdbdbd;
+}
+.d5-no-2 {
+  color: #f05a3e;
+}
+.d5-no-3 {
+  color: #f26e4a;
+}
+.d5-no-4 {
+  color: #f69a6e;
+}
+.d5-no-5 {
+  color: #f9b98a;
+}
+.metodo-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px 40px;
+  padding-top: 28px;
+  border-top: 1px solid #2a2a2a;
+}
+.rodape-texto-1 {
+  flex: 1 1 420px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #bdbdbd;
+}
+.rodape-texto-2 {
+  flex: 1 1 420px;
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.texto-linha {
+  flex: 0 1 420px;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: #2a2a2a;
+}
+.folio-item {
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.folio-legenda {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.folio-nome {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.folio-tipo {
+  font-family: "Barlow Condensed", sans-serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #555555;
+}
+.folio-nota {
+  margin: 8px 0 0;
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.testemunhos-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.testemunho-caixa {
+  flex: 1 1 380px;
+  min-width: 0;
+  margin: 0;
+  padding: 28px 28px 26px;
+  border: 2px dashed #c9c6c1;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.testemunho-citacao {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #555555;
+}
+.testemunho-autor {
+  font-family: "Barlow Condensed", sans-serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #777777;
+}
+.packs-sec {
+  background: #0a0a0a;
+  color: #ffffff;
+}
+.container-packs {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 120px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+.packs-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 780px;
+}
+.packs-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: stretch;
+}
+.pack-caixa {
+  flex: 1 1 300px;
+  min-width: 0;
+  padding: 32px 28px;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background: linear-gradient(#141414, #141414) padding-box, linear-gradient(135deg, #ee3537 0%, #f26e4a 50%, #f9b98a 100%) border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.pack-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pack-titulo {
+  align-self: flex-start;
+  margin: 0;
+  font-size: clamp(30px, 3vw, 38px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  background: linear-gradient( 100deg, #ff3b30 0%, #f26e4a 55%, #f9b98a 100% );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #ff6a3a;
+}
+.pack-lema {
+  font-family: "Barlow Condensed", sans-serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+.pack-texto {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #bdbdbd;
+}
+.pack-lista {
+  margin: 0;
+  padding: 18px 0 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #e8e6e3;
+  border-top: 1px solid #2e2e2e;
+  flex-grow: 1;
+}
+.pack-lista-item {
+  display: flex;
+  gap: 10px;
+}
+.lista-ponto {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin-top: 9px;
+  border-radius: 50%;
+  background: #f26e4a;
+}
+.pack-extra {
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px dashed #3a3a3a;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #bdbdbd;
+}
+.packs-cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 22px 40px;
+  padding: 30px 32px;
+  border-radius: 20px;
+  background: #141414;
+  border: 1px solid #2a2a2a;
+}
+.packs-cta-texto {
+  flex: 1 1 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.packs-cta-titulo {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.packs-cta-sub {
+  font-size: 16px;
+  line-height: 1.5;
+  color: #bdbdbd;
+}
+.container-faq {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 112px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.faq-lista {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid #0a0a0a;
+}
+.faq-item {
+  border-bottom: 1px solid #dddbd7;
+}
+.faq-pergunta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  min-height: 44px;
+  padding: 20px 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+.faq-resposta {
+  margin: 0;
+  padding: 0 40px 24px 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #2a2a2a;
+}
+.contacto-sec {
+  background: linear-gradient( 160deg, #ee3537 0%, #ef4a3b 35%, #f26e4a 65%, #f69a6e 88%, #f9b98a 100% );
+  color: #0a0a0a;
+}
+.container-contacto {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 128px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 26px;
+}
+.contacto-titulo {
+  margin: 0;
+  max-width: 940px;
+  font-weight: 600;
+  font-size: clamp(34px, 4.8vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.contacto-lead {
+  margin: 0;
+  max-width: 640px;
+  font-size: clamp(18px, 1.6vw, 21px);
+  line-height: 1.5;
+}
+.contacto-cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.btn-preto-lg {
+  min-height: 56px;
+  padding: 0 30px;
+  margin: 0;
+  border-radius: 4px;
+  background: #0a0a0a;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 17px;
+}
+.btn-linha-escuro-lg {
+  min-height: 56px;
+  padding: 0 26px;
+  border-radius: 4px;
+  border: 1.5px solid #0a0a0a;
+  color: #0a0a0a;
+  font-weight: 700;
+  font-size: 17px;
+}
+.container-formulario {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 24px 128px;
+}
+.formulario {
+  display: grid;
+  gap: 20px;
+  text-align: left;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: clamp(24px, 4vw, 44px);
+  box-shadow: 0 40px 80px -40px rgba(10, 10, 10, 0.45);
+}
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.campo-label {
+  font-weight: 600;
+  font-size: 16px;
+  color: #0a0a0a;
+}
+.campo-entrada {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid rgba(10, 10, 10, 0.18);
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0a0a0a;
+  font-family: inherit;
+  font-size: 16px;
+  transition:
+    border-color 0.18s var(--ease-out),
+    box-shadow 0.18s var(--ease-out);
+}
+.campo-entrada:hover {
+  border-color: rgba(10, 10, 10, 0.4);
+}
+.campo-entrada:focus-visible {
+  outline: none;
+  border-color: #ee3537;
+  box-shadow: 0 0 0 3px rgba(238, 53, 55, 0.22);
+}
+.campo-opcoes {
+  display: block;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.campo-opcoes .campo-label {
+  display: block;
+  padding: 0;
+  margin-bottom: 12px;
+}
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.opcao input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #ee3537;
+  cursor: pointer;
+}
+.formulario-enviar {
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 4px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: 4px;
+  background: #0a0a0a;
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 17px;
+  cursor: pointer;
+}
+.formulario-estado {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 6px;
+  background: rgba(31, 122, 61, 0.12);
+  color: #1f7a3d;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+}
+.formulario-estado.erro {
+  background: rgba(238, 53, 55, 0.12);
+  color: #b4211f;
+}
+.rodape {
+  background: #0a0a0a;
+  color: #bdbdbd;
+}
+.container-rodape {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 96px 24px 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 28px;
+  font-size: 15px;
+}
+.rodape-logo {
+  height: clamp(18px, 2.4vw, 26px);
+  width: auto;
+  max-width: 80vw;
+  display: block;
+}
+.rodape-frase {
+  margin: 0;
+  font-size: 18px;
+  color: #ffffff;
+}
+.rodape-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px 36px;
+  margin-top: 20px;
+}
+.rodape-link {
+  color: #ffffff;
+}
+.btn-cta-movel {
+  width: 100%;
+  box-sizing: border-box;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 20px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #ff3b30 0%, #ff8a3d 100%);
+  color: #0a0a0a;
+  font-weight: 700;
+  font-size: 17px;
+  box-shadow: 0 10px 30px -10px rgba(10, 10, 10, 0.5);
+}
+</file>
+
+<file path="assets/js/main.js">
+/* Landing ADN · Dois Meios
+   Motion: entradas discretas ao fazer scroll (uma vez), linha do Método 5D,
+   CTA fixo em mobile. Tudo desligado com prefers-reduced-motion. */
+(function () {
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var root = document.getElementById('raiz') || document.body;
+
+  // breakpoint de mobile alinhado com o CSS (ver global.css)
+  var movel = false;
+  try { movel = window.matchMedia('(max-width: 760px)').matches; } catch (e) {}
+
+  // vídeos de fundo: hero (<video> nativo) e stand (iframe YouTube).
+  // Sem som; pausa com reduced motion. No iframe, o src vem do HTML e só é
+  // reescrito quando é diferente — trocar o src recarrega o player, por isso
+  // evitamos sempre que seja desnecessário. No <video> basta muted + play().
+  ['hero-video', 'loop-video'].forEach(function (id) {
+    var v = document.getElementById(id);
+    if (!v) return;
+    // embeds do YouTube (iframe)
+    if (v.tagName === 'IFRAME') {
+      var idYt = (movel && v.getAttribute('data-yt-mobile')) || v.getAttribute('data-yt');
+      var src = null;
+      if (idYt) {
+        src = 'https://www.youtube-nocookie.com/embed/' + idYt +
+          '?autoplay=' + (reduce ? 0 : 1) + '&mute=1&loop=1&playlist=' + idYt +
+          '&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3' +
+          '&disablekb=1&fs=0&cc_load_policy=0&enablejsapi=1';
+      } else if (reduce && v.src.indexOf('autoplay=1') > -1) {
+        src = v.src.replace('autoplay=1', 'autoplay=0');
+      }
+      if (src && v.getAttribute('src') !== src) v.setAttribute('src', src);
+      return;
+    }
+    // iOS em poupança de energia bloqueia o autoplay: escondemos o vídeo e
+    // ficamos com o poster de fundo do hero (ver .hero.sem-video no CSS).
+    var semVideo = function () {
+      if (id === 'hero-video' && v.parentNode) { v.pause(); v.parentNode.classList.add('sem-video'); }
+    };
+    v.muted = true;
+    if (reduce) { v.pause(); v.removeAttribute('autoplay'); semVideo(); return; }
+    var p = v.play(); if (p && p.catch) p.catch(semVideo);
+  });
+
+  // contador REC do hero
+  var tc = document.getElementById('timecode');
+  if (tc && !reduce) {
+    var s = 0;
+    var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+    setInterval(function () {
+      s++;
+      tc.textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60);
+    }, 1000);
+  }
+
+  // só um vídeo com controlos a tocar de cada vez
+  var vids = document.querySelectorAll('video[controls]');
+  vids.forEach(function (v) {
+    v.addEventListener('play', function () {
+      vids.forEach(function (o) { if (o !== v && !o.paused) o.pause(); });
+    });
+  });
+
+  if (!('IntersectionObserver' in window)) return;
+
+  // entradas ao fazer scroll
+  if (!reduce) {
+    var els = root.querySelectorAll('[data-rv],[data-rv-grupo]');
+    var vh = window.innerHeight || 800;
+    var pend = [];
+    els.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < vh * 0.92 && r.bottom > 0) el.classList.add('in'); else pend.push(el);
+    });
+    root.classList.add('rv-on');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    pend.forEach(function (el) { io.observe(el); });
+  }
+
+  // CTA fixo em mobile: depois do hero, nunca por cima do contacto nem do rodapé
+  var bar = document.querySelector('.cta-movel');
+  var hero = root.querySelector('section');
+  if (bar && hero) {
+    var vis = {};
+    var io2 = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { vis[en.target.id || 'hero'] = en.isIntersecting; });
+      bar.classList.toggle('ver', !vis.hero && !vis.contacto && !vis.rodape);
+    }, { threshold: 0 });
+    [hero, document.getElementById('contacto'), document.getElementById('rodape')].forEach(function (a) { if (a) io2.observe(a); });
+  }
+
+  // legendas automáticas do YouTube: forçar desligadas via postMessage
+  function semLegendas(iframe) {
+    if (!iframe || !iframe.contentWindow) return;
+    var enviar = function (func, args) {
+      try {
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func: func, args: args || [] }),
+          '*'
+        );
+      } catch (e) {}
+    };
+    enviar('unloadModule', ['captions']);
+    enviar('setOption', ['captions', 'track', {}]);
+  }
+  function prepararLegendas(iframe) {
+    var tentar = function () { semLegendas(iframe); };
+    iframe.addEventListener('load', function () {
+      tentar();
+      setTimeout(tentar, 400);
+      setTimeout(tentar, 1200);
+      setTimeout(tentar, 2500);
+    });
+    tentar();
+    setTimeout(tentar, 600);
+  }
+
+  // fachada de vídeo: troca a miniatura pelo iframe do YouTube só ao clicar
+  document.addEventListener('click', function (e) {
+    var f = e.target.closest && e.target.closest('.yt-facade');
+    if (!f) return;
+    var id = f.getAttribute('data-yt');
+    if (!id) return;
+    var fill = f.classList.contains('yt-facade--fill');
+    var iframe = document.createElement('iframe');
+    iframe.className = fill ? 'yt-embed yt-embed--fill' : 'yt-embed';
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1&playsinline=1&cc_load_policy=0&enablejsapi=1';
+    iframe.title = f.getAttribute('data-title') || 'Vídeo';
+    iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+    iframe.setAttribute('allowfullscreen', '');
+    f.replaceWith(iframe);
+    prepararLegendas(iframe);
+  });
+
+  // vídeos de fundo do YouTube já presentes no HTML (o hero agora é <video> nativo)
+  document.querySelectorAll('#hero-video, #loop-video').forEach(function (v) {
+    if (v.tagName === 'IFRAME') prepararLegendas(v);
+  });
+
+  // tracking: cliques nos CTAs (ligar quando o Pixel e o GA4 estiverem instalados)
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-cta]');
+    if (!a) return;
+    var tipo = a.getAttribute('data-cta');
+    if (window.gtag) window.gtag('event', 'cta_' + tipo, { link_url: a.href });
+    if (window.fbq) window.fbq('trackCustom', 'CTA_' + tipo);
+  });
+
+  // formulário de contacto: envia sem recarregar a página e mostra a confirmação aqui
+  var form = document.querySelector('.formulario');
+  if (form) {
+    var estado = form.querySelector('.formulario-estado');
+    var botao = form.querySelector('.formulario-enviar');
+    var avisar = function (msg, ok) {
+      if (!estado) return;
+      estado.textContent = msg;
+      estado.hidden = false;
+      estado.classList.toggle('erro', !ok);
+    };
+    form.addEventListener('submit', function (e) {
+      if (!window.fetch) return; // sem fetch, deixa o browser submeter normalmente
+      e.preventDefault();
+      if (botao) botao.disabled = true;
+      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'fetch' } })
+        .then(function (r) { return r.ok ? r.json() : { success: false }; })
+        .then(function (data) {
+          if (data && data.success) {
+            form.reset();
+            avisar('Obrigado! Recebemos o seu pedido de contacto e entraremos em contacto muito em breve.', true);
+          } else {
+            avisar('Não foi possível enviar o pedido. Por favor, tente novamente.', false);
+          }
+        })
+        .catch(function () {
+          avisar('Não foi possível enviar o pedido. Por favor, tente novamente.', false);
+        })
+        .then(function () { if (botao) botao.disabled = false; });
+    });
+  }
+})();
+</file>
+
+<file path="index.html">
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ADN · Dois Meios | A vossa história, a trabalhar nas vendas</title>
+    <meta
+      name="description"
+      content="Um kit de vídeo, fotografia e texto para a empresa se apresentar com credibilidade a clientes fortes. Filmado na vossa empresa, pronto em 4 semanas."
+    />
+    <meta name="theme-color" content="#0A0A0A" />
+    <!-- TODO: trocar pelo URL final -->
+    <link rel="canonical" href="https://doismeios.com/adn/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_PT" />
+    <meta property="og:site_name" content="Dois Meios" />
+    <meta
+      property="og:title"
+      content="ADN · Dois Meios | A vossa história, a trabalhar nas vendas"
+    />
+    <meta
+      property="og:description"
+      content="Um kit de vídeo, fotografia e texto para a empresa se apresentar com credibilidade a clientes fortes. Filmado na vossa empresa, pronto em 4 semanas."
+    />
+    <meta property="og:url" content="https://doismeios.com/adn/" />
+    <meta
+      property="og:image"
+      content="https://doismeios.com/adn/assets/img/og-image.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/img/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="assets/fonts/delight-600.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/delight-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="assets/img/hero-showreel-poster.jpg" as="image" />
+    <link rel="stylesheet" href="assets/css/global.css?v=2" />
+    <!-- TODO: Meta Pixel e GA4 aqui, só depois do consentimento de cookies -->
+  </head>
+  <body>
+    <div class="pagina" id="raiz">
+      <!-- HERO -->
+      <section class="escuro hero" aria-label="ADN · Dois Meios">
+        <video
+          id="hero-video"
+          class="hero-video"
+          src="assets/video/hero-showreel.mp4"
+          poster="assets/img/hero-showreel-poster.jpg"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+          disablepictureinpicture
+          disableremoteplayback
+          aria-hidden="true"
+          tabindex="-1"
+        ></video>
+        <div class="hero-veu" aria-hidden="true"></div>
+        <div class="hero-mira" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <div class="hero-int">
+          <header class="hero-topo">
+            <img
+              src="assets/img/dm-adn-wordmark-branco.png"
+              alt="Dois Meios ADN"
+              width="974"
+              height="75"
+              class="hero-logo"
+            />
+            <div class="hero-topo-dir">
+              <span class="hero-rec" aria-hidden="true"
+                ><span class="ponto"></span>REC
+                <span id="timecode">00:00:00</span></span
+              >
+              <a
+                href="#contacto"
+                data-cta="agendar"
+                class="btn btn-linha-claro hero-nav-cta"
+                >Vamos falar?</a
+              >
+            </div>
+          </header>
+          <div class="hero-corpo">
+            <h1 class="hero-in i1 hero-titulo">
+              <span>A vossa história,</span>
+              <span>a trabalhar nas vendas.</span>
+            </h1>
+            <p class="hero-in i2 hero-sub">
+              Transformamos a história e as pessoas da empresa em vídeo,
+              fotografia e conteúdos para reuniões comerciais, feiras, site e
+              redes.
+            </p>
+            <div class="hero-in i3 hero-acoes">
+              <div class="hero-cta-bloco">
+                <a
+                  href="#contacto"
+                  data-cta="agendar"
+                  class="btn btn-grad hero-cta"
+                  >Quero uma primeira análise
+                  <span class="seta" aria-hidden="true">→</span></a
+                ><span class="hero-nota">20 minutos, sem compromisso.</span>
+              </div>
+              <a href="#portefolio" class="hero-link"
+                ><span class="sub">Ver trabalhos</span>
+                <span aria-hidden="true">↓</span></a
+              >
+            </div>
+            <!-- credenciais: validar antes de publicar -->
+            <p class="hero-in i4 hero-prova">
+              <span
+                ><strong>10 anos</strong
+                ><span class="so-largo"> de mercado</span></span
+              ><span class="sep" aria-hidden="true">·</span
+              ><span><strong>+200</strong> clientes</span
+              ><span class="sep" aria-hidden="true">·</span
+              ><span><strong>+30.000</strong> publicações</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- NECESSIDADE -->
+      <section class="sec-clara">
+        <div class="container">
+          <div class="cabecalho-sec" data-rv>
+            <h2 class="titulo-sec">
+              A sua empresa cresceu. A forma como se apresenta acompanhou?
+            </h2>
+            <p class="texto-sec">
+              A empresa que existe hoje já não é a mesma de há 10 ou 20 anos.
+              Cresceu, investiu, modernizou-se e conquistou novos clientes. Mas
+              será que os conteúdos que utiliza para se apresentar mostram essa
+              evolução?
+            </p>
+          </div>
+          <div class="cartoes-linha">
+            <div class="cartao i0 cartao-caixa" data-rv>
+              <span class="etiqueta-1">Feiras</span>
+              <h3 class="cartao-titulo">Vai participar numa feira?</h3>
+              <p class="cartao-texto">
+                O stand está preparado. Mas o vídeo que vai mostrar ainda
+                representa a empresa de hoje? Apresente os seus produtos,
+                instalações e capacidades com conteúdos atuais e profissionais.
+              </p>
+            </div>
+            <div class="cartao i1 cartao-caixa" data-rv>
+              <span class="etiqueta-2">Aniversários e eventos</span>
+              <h3 class="cartao-titulo">
+                Vai celebrar um aniversário ou evento importante?
+              </h3>
+              <p class="cartao-texto">
+                25, 30 ou 50 anos de atividade não se resumem a uma data. É uma
+                oportunidade para valorizar o percurso, as conquistas e as
+                pessoas que construíram a empresa.
+              </p>
+            </div>
+            <div class="cartao i2 cartao-caixa" data-rv>
+              <span class="etiqueta-3">Novos clientes e mercados</span>
+              <h3 class="cartao-titulo">
+                Quer conquistar novos clientes ou mercados?
+              </h3>
+              <p class="cartao-texto">
+                A primeira impressão conta, sobretudo quando o potencial cliente
+                ainda não conhece a sua empresa. Mostre experiência, dimensão e
+                capacidade de resposta com conteúdos que reforçam a confiança.
+              </p>
+            </div>
+            <div class="cartao i3 cartao-caixa" data-rv>
+              <span class="etiqueta-4">Modernização</span>
+              <h3 class="cartao-titulo">
+                Investiu na modernização da empresa?
+              </h3>
+              <p class="cartao-texto">
+                Novas instalações, equipamentos, linhas de produção ou processos
+                logísticos? Se a sua empresa evoluiu, a comunicação também deve
+                mostrar essa evolução.
+              </p>
+            </div>
+          </div>
+          <p class="sec-nota" data-rv>
+            Não precisa de esperar por uma ocasião especial. Ter conteúdos
+            atuais e profissionais é uma vantagem sempre que precisa de
+            apresentar a sua empresa ao mercado.
+          </p>
+        </div>
+      </section>
+
+      <!-- KIT ADN E GRELHA DE FORMATOS -->
+      <section class="sec-cinza" id="kit">
+        <div class="container-kit">
+          <div class="cabecalho-sec-2" data-rv>
+            <div class="sec-intro">
+              <p class="kicker-escuro">Kit ADN</p>
+              <h2 class="titulo-sec-2">
+                Uma produção. Diferentes conteúdos. Mais oportunidades.
+              </h2>
+            </div>
+            <p class="texto-sec">
+              O ADN não é apenas um vídeo institucional. É uma solução de
+              comunicação que transforma a identidade e os pontos fortes da sua
+              empresa em conteúdos para diferentes momentos do negócio.
+            </p>
+          </div>
+          <ul class="lista-kit">
+            <li class="i0 kit-item" data-rv>
+              <strong class="kit-titulo">Apresente-se com confiança</strong>
+              <span class="kit-texto"
+                >Mostre quem é, o que faz e o que a distingue.</span
+              >
+            </li>
+            <li class="i1 kit-item" data-rv>
+              <strong class="kit-titulo"
+                >Dê mais força à equipa comercial</strong
+              >
+              <span class="kit-texto"
+                >Materiais para reuniões, propostas e apresentações.</span
+              >
+            </li>
+            <li class="i2 kit-item" data-rv>
+              <strong class="kit-titulo">Valorize feiras e eventos</strong>
+              <span class="kit-texto"
+                >Leve as instalações, produtos e pessoas até ao stand.</span
+              >
+            </li>
+            <li class="i3 kit-item" data-rv>
+              <strong class="kit-titulo"
+                >Aproveite os conteúdos em vários canais</strong
+              >
+              <span class="kit-texto"
+                >Website, redes sociais e outras ações de comunicação.</span
+              >
+            </li>
+          </ul>
+          <div class="bento-bloco">
+            <div class="cabecalho-sec-3" data-rv>
+              <h3 class="subtitulo-sec">O que pode fazer parte do seu ADN?</h3>
+              <p class="legenda-sec">
+                Exemplo · Lugrade · Uma história, apresentada em diferentes
+                formatos
+              </p>
+            </div>
+            <div class="bento" data-rv>
+              <div class="bt-v bento-tile-video">
+                <span class="selo-1">Vídeo comercial · 1 min</span
+                ><button
+                  type="button"
+                  class="yt-facade yt-facade--fill"
+                  data-yt="EysQOd9P_8Y"
+                  data-title="Vídeo comercial · 1 min"
+                  aria-label="Reproduzir vídeo comercial da Lugrade"
+                >
+                  <img
+                    src="assets/img/capa-lugrade.jpg"
+                    alt=""
+                    width="1280"
+                    height="720"
+                    loading="lazy"
+                  />
+                  <span class="yt-play" aria-hidden="true"
+                    ><svg viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z" /></svg
+                  ></span>
+                </button>
+              </div>
+              <div class="bt-r bento-tile">
+                <span class="selo-2">Vídeos curtos · 9:16</span
+                ><button
+                  type="button"
+                  class="yt-facade yt-facade--fill"
+                  data-yt="ypBcISx10TQ"
+                  data-title="Vídeos curtos · 9:16"
+                  aria-label="Reproduzir vídeo para Neutroplast"
+                >
+                  <img
+                    src="assets/img/kit-lugrade-vert-poster.jpg"
+                    alt=""
+                    width="1280"
+                    height="720"
+                    loading="lazy"
+                  />
+                  <span class="yt-play" aria-hidden="true"
+                    ><svg viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z" /></svg
+                  ></span>
+                </button>
+              </div>
+              <div class="bt-a bento-tile">
+                <span class="selo-3">Fotografia</span
+                ><img
+                  class="media-cover"
+                  src="assets/img/kit-equipa-f1.jpg"
+                  alt="Retrato de colaborador da Lugrade no local de trabalho, extraído do vídeo"
+                  width="960"
+                  height="640"
+                  loading="lazy"
+                />
+              </div>
+              <div class="bt-b bento-tile">
+                <img
+                  class="media-cover"
+                  src="assets/img/kit-equipa-f2.jpg"
+                  alt="Retrato de colaborador da Lugrade no local de trabalho, extraído do vídeo"
+                  width="960"
+                  height="640"
+                  loading="lazy"
+                />
+              </div>
+              <div class="bt-c bento-tile">
+                <img
+                  class="media-cover"
+                  src="assets/img/kit-equipa-f3.jpg"
+                  alt="Retrato de colaborador da Lugrade no local de trabalho, extraído do vídeo"
+                  width="960"
+                  height="640"
+                  loading="lazy"
+                />
+              </div>
+              <div class="bt-l bento-tile">
+                <span class="selo-4">Loop para eventos</span
+                ><iframe
+                  class="loop-video"
+                  id="loop-video"
+                  src="https://www.youtube-nocookie.com/embed/lFUfescXXu4?autoplay=1&mute=1&loop=1&playlist=lFUfescXXu4&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&cc_load_policy=0&enablejsapi=1"
+                  title="Loop sem som para ecrãs de stands e eventos"
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                ></iframe>
+              </div>
+              <div class="bt-d bento-tile">
+                <img
+                  class="media-cover"
+                  src="assets/img/kit-equipa-f4.jpg"
+                  alt="Retrato de colaborador da Lugrade no local de trabalho, extraído do vídeo"
+                  width="960"
+                  height="640"
+                  loading="lazy"
+                />
+              </div>
+              <div class="bt-e bento-tile">
+                <img
+                  class="media-cover"
+                  src="assets/img/kit-equipa-f5.jpg"
+                  alt="Retrato de colaborador da Lugrade no local de trabalho, extraído do vídeo"
+                  width="960"
+                  height="640"
+                  loading="lazy"
+                />
+              </div>
+              <div class="bt-f bento-tile">
+                <img
+                  class="media-cover"
+                  src="assets/img/kit-equipa-f6.jpg"
+                  alt="Retrato de colaborador da Lugrade no local de trabalho, extraído do vídeo"
+                  width="960"
+                  height="640"
+                  loading="lazy"
+                />
+              </div>
+              <div class="bt-g bento-tile-grad">
+                <span class="destaque-legenda">Também possível</span>
+                <div class="destaque-linha">
+                  <span>Filme do ADN</span
+                  ><span>Textos e guia de utilização</span>
+                </div>
+              </div>
+            </div>
+            <p class="nota-fina">
+              A composição varia consoante o pack. Exemplo ilustrativo montado
+              com material da Lugrade: os retratos e o loop foram extraídos do
+              vídeo para mostrar os formatos possíveis.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÉTODO ADN 5D -->
+      <section id="metodo" class="escuro metodo-sec">
+        <div class="marca-dagua" aria-hidden="true">5D</div>
+        <div class="container-metodo">
+          <div class="metodo-intro" data-rv>
+            <p class="kicker-laranja">Método ADN 5D</p>
+            <h2 class="titulo-sec-2">
+              Não começamos pela câmara. Começamos pelo seu negócio.
+            </h2>
+            <p class="texto-claro">
+              Um vídeo bonito pode captar a atenção. Mas, para ajudar a
+              apresentar a empresa e apoiar o trabalho comercial, é preciso
+              saber o que comunicar, a quem e com que objetivo. Foi para isso
+              que criámos o Método ADN 5D.
+            </p>
+          </div>
+          <div class="d5" data-rv-grupo>
+            <div class="d5-linha" aria-hidden="true"></div>
+            <ol
+              class="d5-lista"
+              aria-label="As cinco dimensões do Método ADN 5D"
+            >
+              <li class="d5-item i1" data-rv>
+                <span class="d5-no d5-no-1" aria-hidden="true">D1</span>
+                <div class="d5-cartao">
+                  <strong class="d5-titulo"
+                    ><span class="apenas-leitor">D1, </span>Descoberta</strong
+                  >
+                  <span class="d5-lema"
+                    >«Quem somos e porque devem prestar-nos atenção?»</span
+                  >
+                  <span class="d5-texto"
+                    >Identificamos a origem, os momentos importantes e a visão
+                    de futuro da empresa.</span
+                  >
+                </div>
+              </li>
+              <li class="d5-item i2" data-rv>
+                <span class="d5-no d5-no-2" aria-hidden="true">D2</span>
+                <div class="d5-cartao">
+                  <strong class="d5-titulo"
+                    ><span class="apenas-leitor">D2, </span>Distinção</strong
+                  >
+                  <span class="d5-lema">«Porque devem escolher-nos?»</span>
+                  <span class="d5-texto"
+                    >Encontramos os fatores que tornam a empresa diferente e
+                    merecem ser valorizados.</span
+                  >
+                </div>
+              </li>
+              <li class="d5-item i3" data-rv>
+                <span class="d5-no d5-no-3" aria-hidden="true">D3</span>
+                <div class="d5-cartao">
+                  <strong class="d5-titulo"
+                    ><span class="apenas-leitor">D3, </span>Demonstração</strong
+                  >
+                  <span class="d5-lema"
+                    >«Conseguimos responder às necessidades dos clientes?»</span
+                  >
+                  <span class="d5-texto"
+                    >Mostramos competências, instalações, processos e capacidade
+                    de resposta.</span
+                  >
+                </div>
+              </li>
+              <li class="d5-item i4" data-rv>
+                <span class="d5-no d5-no-4" aria-hidden="true">D4</span>
+                <div class="d5-cartao">
+                  <strong class="d5-titulo"
+                    ><span class="apenas-leitor">D4, </span>Confiança</strong
+                  >
+                  <span class="d5-lema"
+                    >«Que provas sustentam aquilo que prometemos?»</span
+                  >
+                  <span class="d5-texto"
+                    >Valorizamos experiência, pessoas e elementos concretos que
+                    reforçam a credibilidade.</span
+                  >
+                </div>
+              </li>
+              <li class="d5-item i5" data-rv>
+                <span class="d5-no d5-no-5" aria-hidden="true">D5</span>
+                <div class="d5-cartao">
+                  <strong class="d5-titulo"
+                    ><span class="apenas-leitor">D5, </span>Decisão</strong
+                  >
+                  <span class="d5-lema">«Qual é o próximo passo?»</span>
+                  <span class="d5-texto"
+                    >Organizamos mensagens e conteúdos para facilitar o contacto
+                    e apoiar oportunidades comerciais.</span
+                  >
+                </div>
+              </li>
+            </ol>
+          </div>
+          <div class="metodo-rodape" data-rv>
+            <p class="rodape-texto-1">
+              O peso de cada dimensão é definido de acordo com a realidade e os
+              objetivos da empresa. Não significa produzir cinco vídeos
+              diferentes.
+            </p>
+            <p class="rodape-texto-2">
+              Não produzimos conteúdos apenas para impressionar. Produzimos
+              conteúdos pensados para comunicar com intenção comercial.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PORTEFÓLIO E TESTEMUNHOS -->
+      <section class="sec-clara" id="portefolio">
+        <div class="container">
+          <div class="cabecalho-sec-2" data-rv>
+            <div class="sec-intro">
+              <p class="kicker-escuro">O nosso trabalho</p>
+              <h2 class="titulo-sec-2">
+                Empresas diferentes. Histórias que merecem ser mostradas.
+              </h2>
+            </div>
+            <p class="texto-linha">
+              Há empresas que precisam de apresentar a sua capacidade produtiva.
+              Outras querem valorizar décadas de experiência, lançar uma nova
+              imagem ou reforçar a confiança dos clientes. Cada projeto tem um
+              contexto próprio. E é isso que procuramos compreender antes de
+              começar a produzir.
+            </p>
+          </div>
+          <div class="folio-grid">
+            <figure class="i0 folio-item" data-rv>
+              <button
+                type="button"
+                class="yt-facade"
+                data-yt="EysQOd9P_8Y"
+                data-title="Vídeo para Lugrade"
+                aria-label="Reproduzir vídeo para Lugrade"
+              >
+                <img
+                  src="assets/img/capa-lugrade.jpg"
+                  alt=""
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                />
+                <span class="yt-play" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" /></svg
+                ></span>
+              </button>
+              <figcaption class="folio-legenda">
+                <strong class="folio-nome">Lugrade</strong>
+                <span class="folio-tipo">Bacalhau · Spot institucional</span>
+              </figcaption>
+            </figure>
+            <figure class="i1 folio-item" data-rv>
+              <button
+                type="button"
+                class="yt-facade"
+                data-yt="V4yoHg6yVB4"
+                data-title="Vídeo para Miele"
+                aria-label="Reproduzir vídeo para Miele"
+              >
+                <img
+                  src="assets/img/capa-miele.jpg"
+                  alt=""
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                />
+                <span class="yt-play" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" /></svg
+                ></span>
+              </button>
+              <figcaption class="folio-legenda">
+                <strong class="folio-nome">Miele</strong>
+                <span class="folio-tipo"
+                  >Eletrodomésticos · Vídeo de evento</span
+                >
+              </figcaption>
+            </figure>
+            <figure class="i2 folio-item" data-rv>
+              <button
+                type="button"
+                class="yt-facade"
+                data-yt="np--XEe05c4"
+                data-title="Vídeo para Neutripuro"
+                aria-label="Reproduzir vídeo para Neutripuro"
+              >
+                <img
+                  src="assets/img/capa-neutripuro.jpg"
+                  alt=""
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                />
+                <span class="yt-play" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" /></svg
+                ></span>
+              </button>
+              <figcaption class="folio-legenda">
+                <strong class="folio-nome">Neutripuro</strong>
+                <span class="folio-tipo"
+                  >Lavandaria industrial · Vídeo corporativo</span
+                >
+              </figcaption>
+            </figure>
+            <figure class="i0 folio-item" data-rv>
+              <button
+                type="button"
+                class="yt-facade"
+                data-yt="RA8R3pA9OEA"
+                data-title="Vídeo para AIRO"
+                aria-label="Reproduzir vídeo para AIRO"
+              >
+                <img
+                  src="assets/img/capa-airo.jpg"
+                  alt=""
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                />
+                <span class="yt-play" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" /></svg
+                ></span>
+              </button>
+              <figcaption class="folio-legenda">
+                <strong class="folio-nome">AIRO</strong>
+                <span class="folio-tipo">40 anos · Vídeo comemorativo</span>
+              </figcaption>
+            </figure>
+            <figure class="i1 folio-item" data-rv>
+              <button
+                type="button"
+                class="yt-facade"
+                data-yt="8PPWOZDT8P4"
+                data-title="Vídeo para Nicul"
+                aria-label="Reproduzir vídeo para Nicul"
+              >
+                <img
+                  src="assets/img/capa-nicul.jpg"
+                  alt=""
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                />
+                <span class="yt-play" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" /></svg
+                ></span>
+              </button>
+              <figcaption class="folio-legenda">
+                <strong class="folio-nome">Nicul</strong>
+                <span class="folio-tipo">Cutelaria · Vídeo institucional</span>
+              </figcaption>
+            </figure>
+            <figure class="i2 folio-item" data-rv>
+              <button
+                type="button"
+                class="yt-facade"
+                data-yt="KDdrbE0gfLc"
+                data-title="Vídeo para Queijos São Jorge"
+                aria-label="Reproduzir vídeo para Queijos São Jorge"
+              >
+                <img
+                  src="assets/img/capa-queijos.jpg"
+                  alt=""
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                />
+                <span class="yt-play" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" /></svg
+                ></span>
+              </button>
+              <figcaption class="folio-legenda">
+                <strong class="folio-nome">Queijos São Jorge</strong>
+                <span class="folio-tipo">Lacticínios · Vídeo de marca</span>
+              </figcaption>
+            </figure>
+            <figure class="i3 folio-item" data-rv>
+              <button
+                type="button"
+                class="yt-facade"
+                data-yt="fsACfAElRk4"
+                data-title="Vídeo para Rice Crafters"
+                aria-label="Reproduzir vídeo para Rice Crafters"
+              >
+                <img
+                  src="assets/img/capa-rice.jpg"
+                  alt=""
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                />
+                <span class="yt-play" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" /></svg
+                ></span>
+              </button>
+              <figcaption class="folio-legenda">
+                <strong class="folio-nome">Rice Crafters</strong>
+                <span class="folio-tipo">Arroz · Vídeo de marca</span>
+              </figcaption>
+            </figure>
+          </div>
+          <p class="folio-nota" style="display: none" data-rv>
+            Mais do que saber filmar, é preciso compreender o negócio.
+          </p>
+          <div class="testemunhos-linha" style="display: none">
+            <figure class="i0 testemunho-caixa" data-rv>
+              <blockquote class="testemunho-citacao">
+                [TESTEMUNHO REAL AQUI · citação autêntica, validada e autorizada
+                pelo cliente]
+              </blockquote>
+              <figcaption class="testemunho-autor">
+                Nome · cargo · empresa
+              </figcaption>
+            </figure>
+            <figure class="i1 testemunho-caixa" data-rv>
+              <blockquote class="testemunho-citacao">
+                [TESTEMUNHO REAL AQUI · citação autêntica, validada e autorizada
+                pelo cliente]
+              </blockquote>
+              <figcaption class="testemunho-autor">
+                Nome · cargo · empresa
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- PACKS -->
+      <section id="packs" class="escuro packs-sec">
+        <div class="container-packs">
+          <div class="packs-intro" data-rv>
+            <p class="kicker-laranja">Packs ADN</p>
+            <h2 class="titulo-sec-2">
+              A sua empresa tem uma história. Escolha como quer apresentá-la.
+            </h2>
+            <p class="texto-claro">
+              Criámos três soluções para diferentes necessidades e objetivos.
+            </p>
+          </div>
+          <div class="packs-linha">
+            <div class="cartao i0 pack-caixa" data-rv>
+              <div class="pack-corpo">
+                <h3 class="pack-titulo">ADN Essencial</h3>
+                <span class="pack-lema"
+                  >«A história da sua empresa merece ser bem contada.»</span
+                >
+                <p class="pack-texto">
+                  Para empresas que precisam de um filme institucional
+                  profissional, capaz de apresentar o percurso, as pessoas e
+                  aquilo que as distingue.
+                </p>
+              </div>
+              <ul class="pack-lista">
+                <li class="pack-lista-item">
+                  <span class="lista-ponto" aria-hidden="true"></span
+                  ><span>Filme do ADN de 2 a 3 minutos</span>
+                </li>
+                <li class="pack-lista-item">
+                  <span class="lista-ponto" aria-hidden="true"></span
+                  ><span>Legendas em português e inglês</span>
+                </li>
+                <li class="pack-lista-item">
+                  <span class="lista-ponto" aria-hidden="true"></span
+                  ><span
+                    >Direitos de utilização sem limite de tempo, conforme termos
+                    contratuais</span
+                  >
+                </li>
+              </ul>
+            </div>
+            <div class="cartao i1 pack-caixa" data-rv>
+              <div class="pack-corpo">
+                <h3 class="pack-titulo">ADN Comercial</h3>
+                <span class="pack-lema"
+                  >«Uma história que também ajuda a vender.»</span
+                >
+                <p class="pack-texto">
+                  Para empresas que querem utilizar conteúdos em reuniões
+                  comerciais, feiras, propostas e canais digitais.
+                </p>
+              </div>
+              <ul class="pack-lista">
+                <li class="pack-lista-item">
+                  <span class="lista-ponto" aria-hidden="true"></span
+                  ><span>Tudo o que está no ADN Essencial</span>
+                </li>
+                <li class="pack-lista-item">
+                  <span class="lista-ponto" aria-hidden="true"></span
+                  ><span>Vídeo comercial</span>
+                </li>
+                <li class="pack-lista-item">
+                  <span class="lista-ponto" aria-hidden="true"></span
+                  ><span>5 vídeos curtos para redes sociais</span>
+                </li>
+                <li class="pack-lista-item">
+                  <span class="lista-ponto" aria-hidden="true"></span
+                  ><span>Fotografia da equipa de gestão</span>
+                </li>
+                <li class="pack-lista-item">
+                  <span class="lista-ponto" aria-hidden="true"></span
+                  ><span>Vídeo em loop para stands e eventos</span>
+                </li>
+                <li class="pack-lista-item">
+                  <span class="lista-ponto" aria-hidden="true"></span
+                  ><span>Guia de utilização dos conteúdos</span>
+                </li>
+              </ul>
+              <p class="pack-extra">
+                Extra opcional: redação da história da empresa para o website
+              </p>
+            </div>
+            <div class="cartao i2 pack-caixa" data-rv>
+              <div class="pack-corpo">
+                <h3 class="pack-titulo">ADN Completo</h3>
+                <span class="pack-lema"
+                  >«A sua empresa, presente durante meses.»</span
+                >
+                <p class="pack-texto">
+                  Para empresas que querem criar uma biblioteca de conteúdos
+                  profissionais e comunicar em diferentes canais.
+                </p>
+              </div>
+              <ul class="pack-lista">
+                <li class="pack-lista-item">
+                  <span class="lista-ponto" aria-hidden="true"></span
+                  ><span>Tudo o que está no ADN Comercial</span>
+                </li>
+                <li class="pack-lista-item">
+                  <span class="lista-ponto" aria-hidden="true"></span
+                  ><span>História da empresa em texto</span>
+                </li>
+                <li class="pack-lista-item">
+                  <span class="lista-ponto" aria-hidden="true"></span
+                  ><span>Podcast interno de aproximadamente 30 minutos</span>
+                </li>
+                <li class="pack-lista-item">
+                  <span class="lista-ponto" aria-hidden="true"></span
+                  ><span>3 clips do podcast</span>
+                </li>
+                <li class="pack-lista-item">
+                  <span class="lista-ponto" aria-hidden="true"></span
+                  ><span>8 reels</span>
+                </li>
+                <li class="pack-lista-item">
+                  <span class="lista-ponto" aria-hidden="true"></span
+                  ><span>30 fotografias profissionais</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="packs-cta" data-rv>
+            <div class="packs-cta-texto">
+              <strong class="packs-cta-titulo"
+                >Qual é o ADN certo para a sua empresa?</strong
+              >
+              <span class="packs-cta-sub"
+                >Cada empresa tem objetivos diferentes. Numa conversa de 20
+                minutos, ajudamos a identificar a solução mais adequada.</span
+              >
+            </div>
+            <a
+              href="#contacto"
+              data-cta="agendar"
+              class="btn btn-grad btn-grad-lg"
+              >Marcar conversa de 20 minutos
+              <span class="seta" aria-hidden="true">→</span></a
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- PERGUNTAS -->
+      <section class="sec-cinza" id="perguntas">
+        <div class="container-faq">
+          <h2 class="titulo-sec-2" data-rv>Perguntas frequentes</h2>
+          <div class="faq-lista" data-rv>
+            <details class="faq-item">
+              <summary class="faq-pergunta">
+                Quanto tempo de filmagens é necessário?<span
+                  class="faq-sinal"
+                  aria-hidden="true"
+                  >+</span
+                >
+              </summary>
+              <p class="faq-resposta">
+                Depende da dimensão da empresa, dos espaços e dos conteúdos
+                escolhidos. Depois da conversa inicial, propomos uma duração
+                adequada ao projeto.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-pergunta">
+                Quanto tempo demora a produção do ADN?<span
+                  class="faq-sinal"
+                  aria-hidden="true"
+                  >+</span
+                >
+              </summary>
+              <p class="faq-resposta">
+                O prazo é definido na proposta, tendo em conta os conteúdos, a
+                complexidade da produção e a disponibilidade da empresa.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-pergunta">
+                Quem da minha empresa precisa de estar envolvido?<span
+                  class="faq-sinal"
+                  aria-hidden="true"
+                  >+</span
+                >
+              </summary>
+              <p class="faq-resposta">
+                Normalmente, alguém com uma visão global do negócio e uma pessoa
+                responsável pelo acompanhamento do projeto no dia a dia.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-pergunta">
+                Que recursos técnicos são necessários?<span
+                  class="faq-sinal"
+                  aria-hidden="true"
+                  >+</span
+                >
+              </summary>
+              <p class="faq-resposta">
+                Tratamos da produção audiovisual. Da sua parte, precisamos
+                sobretudo de acesso aos espaços e às pessoas envolvidas.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-pergunta">
+                Preciso de preparar alguma coisa antes das filmagens?<span
+                  class="faq-sinal"
+                  aria-hidden="true"
+                  >+</span
+                >
+              </summary>
+              <p class="faq-resposta">
+                Pedimos apenas a informação necessária para conhecer a empresa e
+                preparar o projeto. Orientamos consigo os restantes detalhes.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-pergunta">
+                Como funciona a revisão dos conteúdos?<span
+                  class="faq-sinal"
+                  aria-hidden="true"
+                  >+</span
+                >
+              </summary>
+              <p class="faq-resposta">
+                Enviamos os materiais para apreciação e realizamos os ajustes
+                previstos na proposta comercial.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-pergunta">
+                Como garantem que o vídeo corresponde ao que imaginamos?<span
+                  class="faq-sinal"
+                  aria-hidden="true"
+                  >+</span
+                >
+              </summary>
+              <p class="faq-resposta">
+                O conceito e o guião são trabalhados e validados antes das
+                filmagens. Assim, as decisões principais são tomadas antes da
+                produção.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-pergunta">
+                Temos de parar a empresa para gravar?<span
+                  class="faq-sinal"
+                  aria-hidden="true"
+                  >+</span
+                >
+              </summary>
+              <p class="faq-resposta">
+                Não é esse o objetivo. Planeamos as filmagens de acordo com a
+                atividade, os horários e as condições da empresa, procurando
+                minimizar a interferência nas operações.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-pergunta">
+                Vamos precisar de dedicar muito tempo ao projeto?<span
+                  class="faq-sinal"
+                  aria-hidden="true"
+                  >+</span
+                >
+              </summary>
+              <p class="faq-resposta">
+                Precisamos da sua participação nos momentos essenciais. A nossa
+                equipa organiza e acompanha o processo para reduzir a carga de
+                trabalho da empresa.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-pergunta">
+                Podemos manter algumas informações confidenciais?<span
+                  class="faq-sinal"
+                  aria-hidden="true"
+                  >+</span
+                >
+              </summary>
+              <p class="faq-resposta">
+                Sim. As necessidades de confidencialidade são identificadas
+                antes da produção e refletidas nas condições acordadas.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-pergunta">
+                E se precisarmos de conteúdos adicionais?<span
+                  class="faq-sinal"
+                  aria-hidden="true"
+                  >+</span
+                >
+              </summary>
+              <p class="faq-resposta">
+                Podemos apresentar uma proposta complementar, de acordo com as
+                novas necessidades.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-pergunta">
+                Como funciona o cancelamento?<span
+                  class="faq-sinal"
+                  aria-hidden="true"
+                  >+</span
+                >
+              </summary>
+              <p class="faq-resposta">
+                As condições de cancelamento e reagendamento são apresentadas na
+                proposta comercial.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary class="faq-pergunta">
+                O que diferencia o ADN de um vídeo institucional
+                tradicional?<span class="faq-sinal" aria-hidden="true">+</span>
+              </summary>
+              <p class="faq-resposta">
+                O ADN parte da história, das pessoas e dos pontos fortes da
+                empresa para criar conteúdos com objetivos de comunicação
+                definidos. Não se trata apenas de produzir um vídeo bonito.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACTO -->
+      <section class="contacto-sec" id="contacto">
+        <div class="container-contacto" data-rv>
+          <h2 class="contacto-titulo">
+            A sua empresa tem muito para mostrar. Vamos dar-lhe a comunicação
+            que merece?
+          </h2>
+          <p class="contacto-lead">
+            Em 20 minutos, olhamos para a comunicação da sua empresa, percebemos
+            os seus objetivos e mostramos como o ADN pode ajudar. Sem
+            compromisso.
+          </p>
+          <div class="contacto-cta">
+            <a
+              href="#contacto"
+              data-cta="agendar"
+              class="btn btn-preto btn-preto-lg"
+              >Quero uma primeira análise
+              <span class="seta" aria-hidden="true">→</span></a
+            >
+            <a
+              href="mailto:hello@doismeios.com?subject=ADN"
+              data-cta="email"
+              class="btn btn-linha-escuro btn-linha-escuro-lg"
+              >Enviar email</a
+            >
+            <!-- TODO: tel:+351XXXXXXXXX -->
+            <a
+              href="#contacto"
+              data-cta="telefone"
+              class="btn btn-linha-escuro btn-linha-escuro-lg"
+              >Ligar</a
+            >
+          </div>
+        </div>
+        <div class="container-formulario" data-rv>
+          <form class="formulario" action="send.php" method="POST">
+            <input
+              type="text"
+              name="empresa_url"
+              style="display: none"
+              tabindex="-1"
+              autocomplete="off"
+            />
+            <div class="campo">
+              <label class="campo-label" for="form-nome">Nome</label>
+              <input
+                class="campo-entrada"
+                id="form-nome"
+                name="nome"
+                type="text"
+                required
+                autocomplete="name"
+              />
+            </div>
+            <div class="campo">
+              <label class="campo-label" for="form-empresa">Empresa</label>
+              <input
+                class="campo-entrada"
+                id="form-empresa"
+                name="empresa"
+                type="text"
+                required
+                autocomplete="organization"
+              />
+            </div>
+            <div class="campo">
+              <label class="campo-label" for="form-email">Email</label>
+              <input
+                class="campo-entrada"
+                id="form-email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+              />
+            </div>
+            <div class="campo">
+              <label class="campo-label" for="form-website"
+                >Website (opcional)</label
+              >
+              <input
+                class="campo-entrada"
+                id="form-website"
+                name="website"
+                autocomplete="url"
+              />
+            </div>
+            <div class="campo">
+              <label class="campo-label" for="form-telefone"
+                >Telefone (opcional)</label
+              >
+              <input
+                class="campo-entrada"
+                id="form-telefone"
+                name="telefone"
+                type="tel"
+                autocomplete="tel"
+              />
+            </div>
+            <fieldset class="campo campo-opcoes">
+              <legend class="campo-label">
+                O que está a motivar este contacto? (opcional)
+              </legend>
+              <div class="opcoes">
+                <label class="opcao">
+                  <input type="checkbox" name="motivo[]" value="Feira" />
+                  <span>Feira</span>
+                </label>
+                <label class="opcao">
+                  <input
+                    type="checkbox"
+                    name="motivo[]"
+                    value="Aniversário ou evento"
+                  />
+                  <span>Aniversário ou evento</span>
+                </label>
+                <label class="opcao">
+                  <input
+                    type="checkbox"
+                    name="motivo[]"
+                    value="Novos clientes ou mercados"
+                  />
+                  <span>Novos clientes ou mercados</span>
+                </label>
+                <label class="opcao">
+                  <input type="checkbox" name="motivo[]" value="Modernização" />
+                  <span>Modernização</span>
+                </label>
+                <label class="opcao">
+                  <input type="checkbox" name="motivo[]" value="Outro" />
+                  <span>Outro</span>
+                </label>
+              </div>
+            </fieldset>
+            <button class="btn btn-preto formulario-enviar" type="submit">
+              Enviar
+              <span class="seta" aria-hidden="true">→</span>
+            </button>
+            <p
+              class="formulario-estado"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- RODAPÉ -->
+      <footer id="rodape" class="escuro rodape">
+        <div class="container-rodape">
+          <img
+            class="rodape-logo"
+            src="assets/img/dm-adn-wordmark-branco.png"
+            alt="Dois Meios ADN"
+            width="974"
+            height="75"
+          />
+          <p class="rodape-frase">A vossa história, a trabalhar nas vendas.</p>
+          <div class="rodape-info">
+            <span>Caldas da Rainha, Portugal</span>
+            <a class="rodape-link" href="https://doismeios.com"
+              >www.doismeios.com</a
+            >
+            <a class="rodape-link" href="mailto:hello@doismeios.com"
+              >hello@doismeios.com</a
+            >
+            <!-- TODO: URL da política de privacidade -->
+            <a class="rodape-link" href="#" data-todo="privacidade"
+              >Política de privacidade</a
+            >
+          </div>
+        </div>
+      </footer>
+
+      <!-- CTA fixo em mobile: aparece depois do hero, esconde-se no contacto e no rodapé -->
+      <div class="cta-movel">
+        <a
+          href="#contacto"
+          data-cta="agendar"
+          class="btn btn-grad btn-cta-movel"
+          >Marcar conversa de 20 minutos
+          <span class="seta" aria-hidden="true">→</span></a
+        >
+      </div>
+    </div>
+    <script src="assets/js/main.js?v=1" defer></script>
+  </body>
+</html>
+</file>
+
+</files>
